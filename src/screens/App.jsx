@@ -1,6 +1,7 @@
 import { useState, useEffect, } from 'react'
-import Row from './components/Row'
-import './App.css'
+import { useUser } from '../context/useUser.jsx'
+import Row from '../components/Row.jsx'
+import '../App.css'
 import axios from 'axios'
 
 const url = "http://localhost:3001"
@@ -8,6 +9,7 @@ const url = "http://localhost:3001"
 function App() {
   const [task, setTask] = useState('') // state variables (tilamuuttuja)
   const [tasks, setTasks] = useState([]) // state variables (tilamuuttuja)
+  const { user } = useUser()
 
   useEffect(() => {
     axios.get(url)
@@ -21,9 +23,10 @@ function App() {
 
 
   const addTask = () => { // nimetön funktio (yleensä käytetään jos funktiota käytetään vain yhdessä kohdassa)
+    const headers = {headers: {Authorization: user.token}}
     const newTask = { description: task }
 
-    axios.post(url + "/create", {task: newTask})
+    axios.post(url + "/create", {task: newTask},headers)
     .then(response => {
       setTasks([...tasks, response.data]) // lisätään tehtävä "tasks" tilamuuttujaan ja luodaan uusi array "task" missä tehtävä on
     setTask('')
@@ -35,7 +38,9 @@ function App() {
   }
 
   const deleteTask = (deleted) => { //funktio mikä saa tehtävän parametrinä (deleted) ja se poistaa itemin arraysta filterin avulla
-    axios.delete(url + "/delete/" + deleted)
+    const headers = {headers: {Authorization: user.token}}
+    console.log(headers)
+    axios.delete(url + "/delete/" + deleted,headers)
     .then(response => {
       setTasks(tasks.filter(item => item.id !== deleted))
     })
